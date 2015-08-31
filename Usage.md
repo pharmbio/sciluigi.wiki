@@ -78,7 +78,7 @@ The last lines, we could have instead written using the command-line `sed` utili
 
 ```python
     def run(self):
-        # Here, we use the in-built `self.ex()` method, to execute commands:
+        # Here, we use the in-built self.ex() method, to execute commands:
         self.ex("sed 's/foo/{repl}' {in} > {out}".format(
             repl=self.replacement,
             in=self.in_foo().path,
