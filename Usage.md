@@ -97,7 +97,7 @@ We do this by:
 
 #### Example:
 
-```
+```python
 import sciluigi
 class MyWorkflow(sciluigi.WorkflowTask):
     def workflow(self):
