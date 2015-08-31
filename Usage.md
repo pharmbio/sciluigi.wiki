@@ -68,10 +68,10 @@ class MyFooReplacer(sciluigi.Task):
         # use the path of the foo file:
         return TargetInfo(self, self.in_foo().path + '.bar.txt')
     def run(self):
-        with self.in_foo().open() as infile:
-            with self.out_replaced('w') as outfile:
+        with self.in_foo().open() as in_f:
+            with self.out_replaced('w') as out_f:
                 # Here, we see that we use the parameter, `self.replacement`:
-                outfile.write(infile.read().replace('foo', self.replacement))
+                out_f.write(in_f.read().replace('foo', self.replacement))
 ```
 
 The last lines, we could have instead written using the command-line `sed` utility, available in linux, by calling it on the commandline, with the built-in `ex()` method:
