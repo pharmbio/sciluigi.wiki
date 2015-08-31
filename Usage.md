@@ -24,7 +24,7 @@ import sciluigi
 
 class MyWorkflow(sciluigi.WorkflowTask):
     def workflow(self):
-        pass
+        pass # TODO: Implement workflow here later!
 ```
 
 ### Create tasks
@@ -57,28 +57,86 @@ class MyFooWriter(sciluigi.Task):
 Then, let's create a task taht replaces "foo" with "bar":
 
 ```python
-class MyFooToBarConverter(sciluigi.Task):
+class MyFooReplacer(sciluigi.Task):
+    replacement = luigi.Parameter() # Here, we take as a parameter
+                                  # what to replace foo with.
     # Here we have one input, a "foo file":
     in_foo = None
     # ... and an output, a "bar file":
-    def out_bar(self):
+    def out_replaced(self):
         # As the path to the returned target(info), we
         # use the path of the foo file:
         return TargetInfo(self, self.in_foo().path + '.bar.txt')
     def run(self):
         with self.in_foo().open() as infile:
-            with self.out_bar('w') as outfile:
-                outfile.write(infile.read().replace('foo', 'bar'))
+            with self.out_replaced('w') as outfile:
+                # Here, we see that we use the parameter, `self.replacement`:
+                outfile.write(infile.read().replace('foo', self.replacement))
 ```
 
 The last lines, we could have instead written using the command-line `sed` utility, available in linux, by calling it on the commandline, with the built-in `ex()` method:
 
 ```python
-... 
-...
     def run(self):
         # Here, we use the in-built `self.ex()` method, to execute commands:
-        self.ex("sed 's/foo/bar' {in} > {out}".format(
+        self.ex("sed 's/foo/{repl}' {in} > {out}".format(
+            repl=self.replacement,
             in=self.in_foo().path,
             out=self.out_bar().path))
 ```
+
+### Write the workflow definition
+
+Now, we can use these two tasks we created, to create a simple workflow, in our workflow class, that we also created above.
+
+We do this by:
+
+1. Instantiating the tasks, using the `self.new_task(<unique_taskname>, <task_class>, *args, **kwargs)` method, of the workflow task.
+2. Connect the tasks together, by pointing the right `out_*` method to the right `in_*` field. 
+3. Returning the last task in the chain, from the workflow method.
+
+#### Example:
+
+```
+import sciluigi
+class MyWorkflow(sciluigi.WorkflowTask):
+    def workflow(self):
+        foowriter = self.new_task('foowriter', MyFooWriter)
+        fooreplacer = self.new_task('fooreplacer', MyFooReplacer,
+            replacement='bar')
+        
+        # Here we do the *magic*: Connecting outputs to inputs:
+        fooreplacer.in_foo = foowriter.out_foo
+
+        # Return the last task(s) in the workflow chain.
+        return fooreplacer
+```
+
+### Add a run method to the end of the script
+
+Now, the only thing that remains, is adding a run method to the end of the script.
+
+You can use luigi's own `luigi.run()`, or our own two methods:
+
+1. `sciluigi.run()`
+2. `sciluigi.run_local()`
+
+The `run_local()` one, is handy if you don't want to run a central scheduler daemon, but just want to run the workflow as a script.
+
+Both of the above take the same options as `luigi.run()`, so you can for example set the main class to use (our workflow task):
+
+```
+# End of script ....
+if __name__ == '__main__':
+    sciluigi.run_local(main_task_cls=MyWorkflow)
+```
+
+### Run the workflow
+
+Now, you should be able to run the workflow as simple as:
+
+```bash
+python myworkflow.py
+```
+
+... provided the workflow is saved in a file named myworkflow.py.
