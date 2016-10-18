@@ -1,3 +1,4 @@
-Welcome to the sciluigi wiki!
+Welcome to the SciLuigi documentation wiki.
 
-(Usage Documentation supposed to end up here)
+- [Installation](https://github.com/pharmbio/sciluigi/wiki/Installation)
+- [Writing workflows in SciLuigi](https://github.com/pharmbio/sciluigi/wiki/WritingWorkflows)
