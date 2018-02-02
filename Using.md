@@ -58,16 +58,21 @@ class MyFooWriter(sciluigi.Task):
 Then, let's create a task taht replaces "foo" with "bar":
 
 ```python
+import os
 class MyFooReplacer(sciluigi.Task):
-    replacement = sciluigi.Parameter() # Here, we take as a parameter
-                                  # what to replace foo with.
+    # Here, we take as a parameter what to replace foo with.
+    replacement = sciluigi.Parameter() 
+                                       
     # Here we have one input, a "foo file":
     in_foo = None
     # ... and an output, a "bar file":
     def out_replaced(self):
         # As the path to the returned target(info), we
-        # use the path of the foo file:
-        return sciluigi.TargetInfo(self, self.in_foo().path + '.bar.txt')
+        # use the directory of the foo file, and save the modified
+        # version to a file called bar.txt
+        out_file = os.path.join(os.path.dirname(self.in_foo().path), 'bar.txt')
+        return sciluigi.TargetInfo(self, out_file)
+
     def run(self):
         with self.in_foo().open() as in_f:
             with self.out_replaced().open('w') as out_f:
@@ -80,10 +85,10 @@ The last lines, we could have instead written using the command-line `sed` utili
 ```python
     def run(self):
         # Here, we use the in-built self.ex() method, to execute commands:
-        self.ex("sed 's/foo/{repl}' {in} > {out}".format(
+        self.ex("sed 's/foo/{repl}/' {in_file} > {out_file}".format(
             repl=self.replacement,
-            in=self.in_foo().path,
-            out=self.out_bar().path))
+            in_file=self.in_foo().path,
+            out_file=self.out_replaced().path))
 ```
 
 ### Write the workflow definition
