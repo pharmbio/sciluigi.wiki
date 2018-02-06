@@ -1,6 +1,6 @@
 
 
-In this example we show how to adapt the [example workflow](https://github.com/pharmbio/sciluigi/wiki/Using) so that we can run it on a cluster using the Slurm Workload Manager (Slurm). 
+In this example we show how to adapt the [example workflow](Using) so that we can run it on a cluster using the Slurm Workload Manager (Slurm). 
 
 ## Defining the workflow with Slurm parameters
 The workflow consists of two tasks, one which creates a file called `foo.txt` and writes `foo` in it, and one which reads `foo.txt` and swaps every occurrence of `foo` with the name of the cluster node on which the workflow is running. 
